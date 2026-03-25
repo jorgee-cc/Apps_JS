@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!-- Declaración del tipo de documento: indica al navegador que se trata de HTML5 -->
+
+<html lang="es">
+<!-- Raíz del documento HTML. lang="es" define el idioma principal como español,
+     lo cual afecta al reconocimiento de voz, lectores de pantalla y SEO -->
+
+<head>
+  <!-- Sección de metadatos: no se renderiza visualmente pero configura el comportamiento del documento -->
+
+  <meta charset="UTF-8" />
+  <!-- Define la codificación de caracteres UTF-8, que soporta acentos, ñ y caracteres especiales -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Meta esencial para diseño responsive:
+       - width=device-width: el ancho del viewport iguala al ancho físico del dispositivo
+       - initial-scale=1.0: sin zoom inicial al cargar la página en móvil -->
+
+  <title>Voice & Gesture Video Player</title>
+  <!-- Título que aparece en la pestaña del navegador y en resultados de búsqueda -->
+
+  <link rel="stylesheet" href="_Ejercicio_Voluntaria2_Equipo12_.css" />
+  <!-- Hoja de estilos externa: contiene todos los estilos CSS del proyecto -->
+</head>
+
+<body>
+
+<!-- ════════════════════════════════════════════════════
+     HEADER
+     ════════════════════════════════════════════════════ -->
+<header>
+  <div class="logotipo">🎬</div>
+  <!-- Cuadrado con degradado que contiene el emoji 🎬 como logo de la aplicación -->
+
+  <h1>VoicePlayer</h1>
+  <!-- Nombre principal de la aplicación -->
+
+  <p>— Control por voz y gestos</p>
+  <!-- Subtítulo descriptivo, estilizado con color --atenuado -->
+</header>
+
+<main>
+  <!-- Contenedor principal con layout de 2 columnas: video | barra lateral -->
+
+  <!-- ════ COLUMNA IZQUIERDA: SECCIÓN DE VIDEO ════ -->
+  <section class="seccionVideo">
+
+    <div class="envolvedorVideo">
+      <!-- Contenedor con position:relative que envuelve el video y la superposición -->
+
+      <video id="videoElemento" preload="metadata">
+        <!-- Elemento <video> nativo del navegador.
+             - id="videoElemento": referenciado por JS para controlar reproducción, volumen y posición
+             - preload="metadata": carga solo los metadatos (duración, dimensiones) sin descargar
+               el archivo completo, mejorando el rendimiento inicial -->
+        <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4"/>
+        <!-- Fuente del video: "Big Buck Bunny", video de muestra libre alojado en Google Storage.
+             - type="video/mp4": permite al navegador validar compatibilidad sin descargar el archivo -->
+      </video>
+
+      <div id="superposicion">
+        <!-- Capa transparente que aparece sobre el video al ejecutar un comando.
+             Por defecto invisible (opacity:0). Se muestra añadiendo la clase .visible -->
+
+        <div class="icono" id="iconoSuperposicion"></div>
+        <!-- Contenedor del emoji representando la acción (▶️, ⏸️, 🔊, etc.).
+             Su contenido se inyecta dinámicamente desde JS con iconoSuperposicion.textContent -->
+
+        <div class="etiqueta" id="etiquetaSuperposicion"></div>
+        <!-- Etiqueta de texto bajo el icono (ej: "Reproduciendo", "Pausado").
+             Su contenido y color se actualizan desde JS -->
+      </div>
+    </div>
+
+    <!-- Barra de estado del micrófono -->
+    <div class="barraEstado">
+      <div class="puntoMicrofono" id="puntoMicrofono"></div>
+      <!-- Indicador circular del estado del micrófono:
+           - Sin clase adicional: gris (inactivo)
+           - Clase .activo: verde parpadeante (escuchando)
+           - Clase .error: rosa (fallo) -->
+
+      <div id="estadoMicrofono">Pulsa <b>Activar Reconocimiento</b> para empezar</div>
+      <!-- Texto de estado actualizado dinámicamente por JS según el estado del reconocedor -->
+    </div>
+
+    <!-- Barra de control del volumen -->
+    <div class="fila">
+      <label>🔇</label>
+      <!-- Emoji de altavoz silenciado, extremo izquierdo (volumen = 0) -->
+
+      <div class="pistaProgreso">
+        <!-- Track de la barra de volumen -->
+        <div id="rellenoVolumen"></div>
+        <!-- Relleno de la barra: su width en % se actualiza por JS según videoElemento.volume -->
+      </div>
+
+      <label>🔊</label>
+      <!-- Emoji de altavoz al máximo, extremo derecho (volumen = 100%) -->
+
+      <div id="porcentajeVolumen">100%</div>
+      <!-- Porcentaje numérico del volumen actual, actualizado por actualizarVolumen() -->
+    </div>
+
+    <!-- Barra de inclinación del dispositivo -->
+    <div class="fila">
+      <label>◀ Inclinación ▶</label>
+      <!-- Etiqueta indicando que esta barra visualiza la inclinación lateral del dispositivo -->
+
+      <div class="pistaProgreso" style="overflow:visible">
+        <!-- Track de inclinación. overflow:visible permite que el cursor sobresalga
+             ligeramente de los bordes sin ser recortado -->
+        <div id="cursorInclinacion"></div>
+        <!-- Punto que se desplaza horizontalmente (left: X%) indicando el ángulo gamma.
+             50% = posición neutral / sin inclinación -->
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ════ COLUMNA DERECHA: BARRA LATERAL ════ -->
+  <aside class="barraLateral">
+
+    <button id="boton">🎙️ Activar Reconocimiento de Voz</button>
+    <!-- Botón principal. Su texto alterna entre "Activar" y "Detener" según el estado.
+         El click es capturado por el event listener definido en JS -->
+
+    <!-- Tarjeta 1: Comandos de voz disponibles -->
+    <div class="tarjeta">
+      <h3><span class="puntito"></span>Comandos de Voz</h3>
+      <!-- Título de sección con puntito decorativo violeta (color por defecto de .puntito) -->
+
+      <ul class="listaComandos">
+        <!-- Lista de los 4 comandos de voz reconocibles -->
+
+        <li id="cmdReproducir">
+          <span class="insignia">▶</span> Reproducir
+          <span class="descripcion">Inicia el video</span>
+        </li>
+        <!-- Item del comando reproducir. El id="cmdReproducir" permite que JS lo
+             resalte temporalmente con la clase .activo al reconocer el comando -->
+
+        <li id="cmdPausar">
+          <span class="insignia">⏸</span> Pausar
+          <span class="descripcion">Pausa el video</span>
+        </li>
+        <!-- Comando para pausar la reproducción -->
+
+        <li id="cmdSubir">
+          <span class="insignia">🔊</span> Subir
+          <span class="descripcion">+20% volumen</span>
+        </li>
+        <!-- Comando para subir el volumen un 20% -->
+
+        <li id="cmdBajar">
+          <span class="insignia">🔉</span> Bajar
+          <span class="descripcion">-20% volumen</span>
+        </li>
+        <!-- Comando para bajar el volumen un 20% -->
+      </ul>
+    </div>
+
+    <!-- Tarjeta 2: Gestos con el acelerómetro -->
+    <div class="tarjeta">
+      <h3><span class="puntito" style="background:var(--acento2)"></span>Gestos · DeviceOrientation</h3>
+      <!-- Puntito rosa (acento2) para diferenciar visualmente esta sección de la de comandos -->
+
+      <div class="filaGesto">
+        <span style="font-size:1.3rem">📱➡️</span> Inclinar derecha → <b>+10s</b>
+      </div>
+      <!-- Fila informativa: inclinar el dispositivo a la derecha salta 10 segundos adelante -->
+
+      <div class="filaGesto">
+        <span style="font-size:1.3rem">📱⬅️</span> Inclinar izquierda → <b>-10s</b>
+      </div>
+      <!-- Fila informativa: inclinar a la izquierda retrocede 10 segundos -->
+
+      <div class="filaGesto" style="margin-bottom:0">
+        <span style="font-size:1.3rem">⌨️</span> ←→ seek · ↑↓ vol · Espacio play/pause
+      </div>
+      <!-- Atajos de teclado para escritorio. margin-bottom:0 elimina el margen inferior
+           de la última fila, ya que .filaGesto tiene margin-bottom:8px por defecto -->
+
+      <p style="font-size:.75rem;color:var(--atenuado);margin-top:10px">
+        Gestos disponibles en móvil/tablet con acelerómetro.
+      </p>
+      <!-- Nota aclaratoria: los gestos de inclinación solo funcionan en dispositivos
+           que tienen giroscopio/acelerómetro (móviles y tablets) -->
+    </div>
+
+    <!-- Tarjeta 3: Historial de comandos ejecutados -->
+    <div class="tarjeta">
+      <h3><span class="puntito" style="background:var(--verde)"></span>Historial</h3>
+      <!-- Puntito verde para la sección de historial -->
+
+      <div id="historial"></div>
+      <!-- Contenedor del historial. Las entradas se insertan dinámicamente
+           por JS con agregarHistorial() usando prepend() (más reciente arriba) -->
+    </div>
+
+  </aside>
+</main>
+
+<!-- Notificación flotante global. Invisible por defecto; se muestra con la clase .visible -->
+<div id="notificacion"></div>
+
+<script src="_Ejercicio_Voluntaria2_Equipo12_.js"></script>
+<!-- Script externo: contiene toda la lógica del reproductor (voz, gestos, teclado) -->
+</body>
+</html>

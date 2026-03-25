@@ -1,0 +1,307 @@
+:root {
+  --bg: #0d0d14;
+  --panel: #16161f;
+  --border: #252535;
+  --cyan: #00f5d4;
+  --pink: #ff2d6b;
+  --yellow: #ffe600;
+  --text: #e0e0f0;
+  --muted: #555570;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; touch-action:none; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+header h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 2px;
+  color: var(--cyan);
+}
+header h1 span { color: var(--pink); }
+
+.lives {
+  font-size: 1.2rem;
+  letter-spacing: 3px;
+}
+
+/* ── DATA BAR ── */
+.data-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+.data-cell {
+  background: var(--panel);
+  padding: 6px 10px;
+  text-align: center;
+}
+.data-cell .lbl {
+  font-size: 0.55rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.data-cell .val {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+#val-time  { color: var(--pink); }
+#val-pitch { color: var(--cyan); }
+#val-roll  { color: var(--yellow); }
+#val-score { color: var(--yellow); }
+
+/* ── ARENA ── */
+#arena {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 20% 80%, rgba(0,245,212,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(255,45,107,0.04) 0%, transparent 60%),
+    var(--bg);
+}
+
+/* grid lines */
+#arena::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ── DESTINO ── */
+.target {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  transition: transform 0.1s;
+}
+.target::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px dashed var(--yellow);
+  opacity: 0.6;
+  animation: spin 4s linear infinite;
+}
+.target::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  border: 1px dashed var(--yellow);
+  opacity: 0.3;
+  animation: spin 8s linear infinite reverse;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── BALL ── */
+#ball {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0%, var(--cyan) 40%, #005a50 100%);
+  box-shadow:
+    0 0 12px rgba(0,245,212,0.8),
+    0 0 30px rgba(0,245,212,0.3);
+  transform: translate(-50%, -50%);
+  transition: box-shadow 0.2s;
+  z-index: 10;
+}
+#ball.near {
+  box-shadow:
+    0 0 20px rgba(255,230,0,0.9),
+    0 0 50px rgba(255,230,0,0.4);
+}
+
+/* ── TRAIL ── */
+.trail {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--cyan);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: fadeTrail 0.5s forwards;
+}
+@keyframes fadeTrail {
+  from { opacity: 0.4; }
+  to   { opacity: 0; transform: translate(-50%,-50%) scale(0.1); }
+}
+
+/* ── CAPTURE FLASH ── */
+#flash {
+  position: absolute;
+  inset: 0;
+  background: var(--yellow);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.1s;
+}
+#flash.pop { opacity: 0.25; }
+
+/* ── BOTTOM PANEL ── */
+.bottom-panel {
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Pitch / Roll bars */
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar-row .bar-lbl {
+  font-size: 0.65rem;
+  color: var(--muted);
+  width: 35px;
+}
+.bar-track {
+  flex: 1;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  position: relative;
+  overflow: visible;
+}
+.bar-fill {
+  position: absolute;
+  height: 100%;
+  border-radius: 4px;
+  top: 0;
+  transition: left 0.05s, width 0.05s;
+}
+.bar-center {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  width: 2px;
+  height: 12px;
+  background: var(--border);
+  border-radius: 1px;
+}
+.pitch-fill { background: var(--cyan); }
+.roll-fill  { background: var(--pink); }
+
+/* Buttons */
+.btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+button {
+  padding: 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+#btn-start {
+  background: var(--cyan);
+  color: #000;
+  border-color: var(--cyan);
+}
+#btn-start:hover { filter: brightness(1.1); }
+
+#btn-reset {
+  background: transparent;
+  color: var(--pink);
+  border-color: var(--pink);
+}
+#btn-reset:hover { background: rgba(255,45,107,0.08); }
+
+/* ── OVERLAY INICIO ── */
+#overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(13,13,20,0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  z-index: 50;
+  backdrop-filter: blur(4px);
+  text-align: center;
+  padding: 24px;
+}
+#overlay h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 3px;
+  color: var(--cyan);
+}
+#overlay p {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 280px;
+}
+#overlay p strong { color: var(--text); }
+#overlay .big-emoji { font-size: 3rem; }
+
+/* ── TOAST ── */
+#toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3rem;
+  letter-spacing: 4px;
+  color: var(--yellow);
+  text-shadow: 0 0 20px rgba(255,230,0,0.6);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 30;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  white-space: nowrap;
+}
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}

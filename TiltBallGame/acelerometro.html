@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TiltBall</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <h1>TILT<span>BALL</span></h1>
+  <div class="lives" id="lives">❤️❤️❤️</div>
+</header>
+
+<div class="data-bar">
+  <div class="data-cell">
+    <div class="lbl">Tiempo</div>
+    <div class="val" id="val-time">30</div>
+  </div>
+  <div class="data-cell">
+    <div class="lbl">Pitch (X)</div>
+    <div class="val" id="val-pitch">0.0°</div>
+  </div>
+  <div class="data-cell">
+    <div class="lbl">Roll (Y)</div>
+    <div class="val" id="val-roll">0.0°</div>
+  </div>
+  <div class="data-cell">
+    <div class="lbl">Puntos</div>
+    <div class="val" id="val-score">0</div>
+  </div>
+</div>
+
+<div id="arena">
+  <div id="flash"></div>
+  <div id="toast"></div>
+  <div id="overlay">
+    <div class="big-emoji">📱</div>
+    <h2>TILTBALL</h2>
+    <p>Inclina el móvil para mover la bola.<br>
+    <strong>Llévala hasta el destino ⭐</strong><br>
+    Tienes <strong>30 segundos</strong> para conseguir la mayor puntuación.</p>
+  </div>
+</div>
+
+<div class="bottom-panel">
+  <div class="bar-row">
+    <span class="bar-lbl">PITCH</span>
+    <div class="bar-track">
+      <div class="bar-center"></div>
+      <div class="bar-fill pitch-fill" id="pitch-bar"></div>
+    </div>
+  </div>
+  <div class="bar-row">
+    <span class="bar-lbl">ROLL</span>
+    <div class="bar-track">
+      <div class="bar-center"></div>
+      <div class="bar-fill roll-fill" id="roll-bar"></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button id="btn-start">▶ INICIAR</button>
+    <button id="btn-reset">↺ RESET</button>
+  </div>
+</div>
+
+  <script src="script.js"></script>
+</body>
+</html>

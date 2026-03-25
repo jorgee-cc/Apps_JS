@@ -1,0 +1,501 @@
+/* ════════════════════════════════════════════
+   RESET GLOBAL
+   ════════════════════════════════════════════ */
+
+*{ margin:0; padding:0; box-sizing:border-box }
+/* Selector universal (*): aplica a TODOS los elementos del DOM.
+   - margin:0          → elimina márgenes exteriores predeterminados del navegador
+   - padding:0         → elimina rellenos interiores predeterminados
+   - box-sizing:border-box → el padding y el borde se incluyen dentro del ancho/alto
+     declarado, evitando que los elementos desborden su contenedor */
+
+/* ════════════════════════════════════════════
+   VARIABLES CSS (Custom Properties)
+   ════════════════════════════════════════════ */
+
+:root{
+  /* :root referencia el elemento <html>, el de mayor especificidad global.
+     Las variables declaradas aquí son accesibles en cualquier parte del CSS
+     mediante var(--nombre) */
+
+  --fondo:#0a0a0f;       /* Color de fondo principal: negro con tono azulado muy oscuro */
+  --tarjeta:#1a1a24;     /* Fondo de tarjetas y paneles: gris muy oscuro con tono azulado */
+  --acento:#6c63ff;      /* Color de acento principal: púrpura/violeta brillante */
+  --acento2:#ff6584;     /* Color de acento secundario: rosa-coral para alertas y errores */
+  --verde:#43e97b;       /* Verde brillante para estados "activo" y confirmaciones */
+  --texto:#e8e8f0;       /* Color del texto principal: blanco ligeramente azulado */
+  --atenuado:#6b6b8a;    /* Texto secundario atenuado: gris-azulado para info de apoyo */
+  --borde:rgba(108,99,255,.2) /* Color de bordes: el acento violeta con 20% de opacidad */
+}
+
+/* ════════════════════════════════════════════
+   BODY - Contenedor raíz visual
+   ════════════════════════════════════════════ */
+
+body{
+  background:var(--fondo);                        /* Aplica el fondo oscuro definido en :root */
+  color:var(--texto);                              /* Color de texto heredado por todos los hijos */
+  font-family:'Segoe UI',system-ui,sans-serif;    /* Stack de fuentes: Segoe UI (Windows),
+                                                      fuente del sistema, genérica sans-serif */
+  min-height:100vh;                               /* El body ocupa al menos toda la altura de pantalla */
+  display:flex;                                   /* Activa flexbox para organizar los hijos */
+  flex-direction:column;                          /* Apila los hijos en columna vertical */
+  align-items:center                              /* Centra horizontalmente todos los hijos directos */
+}
+
+/* ════════════════════════════════════════════
+   HEADER - Barra superior fija
+   ════════════════════════════════════════════ */
+
+header{
+  width:100%;                              /* Ocupa todo el ancho disponible */
+  padding:18px 32px;                       /* 18px arriba/abajo, 32px izquierda/derecha */
+  display:flex;                            /* Flexbox para alinear logo, título y subtítulo */
+  align-items:center;                      /* Alinea verticalmente los hijos al centro */
+  gap:12px;                                /* 12px de separación entre cada hijo flex */
+  background:rgba(13,13,20,.9);           /* Fondo semitransparente (90% opacidad) sobre --fondo */
+  backdrop-filter:blur(12px);             /* Desenfoque del contenido detrás del header (efecto cristal) */
+  border-bottom:1px solid var(--borde);   /* Línea separadora inferior con el color de borde */
+  position:sticky;                         /* Se queda fijo en la parte superior al hacer scroll */
+  top:0;                                   /* Pegado al borde superior de la ventana */
+  z-index:100                              /* Encima de cualquier contenido con z-index menor */
+}
+
+.logotipo{
+  width:38px;                                                       /* Ancho fijo del icono logo */
+  height:38px;                                                      /* Alto fijo del icono logo */
+  background:linear-gradient(135deg,var(--acento),var(--acento2)); /* Degradado diagonal violeta→rosa */
+  border-radius:10px;                                               /* Esquinas redondeadas */
+  display:grid;                                                     /* Grid para centrar el emoji */
+  place-items:center;                                               /* Centra horizontal y verticalmente */
+  font-size:18px                                                    /* Tamaño del emoji 🎬 */
+}
+
+header h1{
+  font-size:1.15rem;  /* Tamaño del nombre de la aplicación */
+  font-weight:700     /* Negrita para dar énfasis al título */
+}
+
+header p{
+  font-size:.8rem;        /* Subtítulo ligeramente más pequeño que el título */
+  color:var(--atenuado);  /* Color grisáceo atenuado para info secundaria */
+  margin-left:4px         /* Separación extra respecto al título principal */
+}
+
+/* ════════════════════════════════════════════
+   MAIN - Layout de dos columnas
+   ════════════════════════════════════════════ */
+
+main{
+  width:100%;                          /* Ocupa todo el ancho del body */
+  max-width:1100px;                    /* Limita el ancho máximo en pantallas grandes */
+  padding:32px 20px;                   /* 32px vertical, 20px horizontal de espaciado interior */
+  display:grid;                        /* CSS Grid para las dos columnas */
+  grid-template-columns:1fr 320px;    /* Columna izquierda flexible + columna derecha fija de 320px */
+  gap:24px                             /* 24px de separación entre ambas columnas */
+}
+
+/* ════════════════════════════════════════════
+   SECCIÓN DE VIDEO
+   ════════════════════════════════════════════ */
+
+.seccionVideo{
+  display:flex;           /* Flexbox vertical para apilar los elementos de la columna */
+  flex-direction:column;  /* Apila: envolvedor del video, barra de estado, barras de control */
+  gap:16px                /* 16px de separación entre cada elemento */
+}
+
+.envolvedorVideo{
+  position:relative;                           /* Permite posicionar el overlay (#superposicion) encima */
+  border-radius:18px;                          /* Esquinas redondeadas del contenedor del video */
+  overflow:hidden;                             /* Recorta el video y el overlay a las esquinas */
+  background:#000;                             /* Fondo negro mientras el video carga */
+  box-shadow:0 0 60px rgba(108,99,255,.15);   /* Sombra de brillo violeta sutil alrededor */
+  border:1px solid var(--borde)                /* Borde sutil para definir el contorno */
+}
+
+video{
+  width:100%;              /* El video ocupa todo el ancho del envolvedor */
+  display:block;           /* Elimina el espacio en línea (inline gap) bajo el elemento */
+  max-height:420px;        /* Altura máxima para pantallas grandes */
+  object-fit:contain;      /* El video conserva su proporción sin recortarse (letterbox) */
+  background:#000          /* Fondo negro para las barras laterales del letterbox */
+}
+
+/* ════════════════════════════════════════════
+   SUPERPOSICIÓN - Notificación visual sobre el video
+   ════════════════════════════════════════════ */
+
+#superposicion{
+  position:absolute;           /* Se posiciona sobre el video usando .envolvedorVideo como referencia */
+  inset:0;                     /* top:0; right:0; bottom:0; left:0 → cubre todo el video */
+  display:flex;                /* Flexbox para centrar el icono y la etiqueta */
+  flex-direction:column;       /* Icono arriba, texto debajo */
+  align-items:center;          /* Centrado horizontal */
+  justify-content:center;      /* Centrado vertical */
+  pointer-events:none;         /* La superposición NO captura clicks; el video sigue siendo interactuable */
+  opacity:0;                   /* Invisible por defecto */
+  transition:opacity .3s       /* Transición suave al aparecer/desaparecer (300ms) */
+}
+
+#superposicion.visible{
+  opacity:1   /* Al añadir la clase .visible, la superposición se hace completamente opaca */
+}
+
+#superposicion .icono{
+  font-size:64px;                                    /* Emoji grande (ej: ▶️, ⏸️) */
+  filter:drop-shadow(0 0 20px rgba(108,99,255,.8)); /* Brillo violeta alrededor del icono */
+  animation:aparecer .4s ease                        /* Animación de aparición definida en @keyframes */
+}
+
+#superposicion .etiqueta{
+  margin-top:10px;                    /* Separación entre el icono y la etiqueta */
+  background:rgba(0,0,0,.75);        /* Fondo negro semitransparente (75% opacidad) */
+  backdrop-filter:blur(8px);         /* Desenfoque del contenido detrás de la etiqueta */
+  padding:8px 22px;                  /* Relleno interior de la píldora de texto */
+  border-radius:30px;                /* Forma de píldora (extremos totalmente redondeados) */
+  font-size:1.1rem;                  /* Tamaño del texto del comando (ej: "Reproduciendo") */
+  font-weight:600;                   /* Semibold */
+  border:1px solid var(--acento);   /* Borde del color de acento (cambia por comando) */
+  color:var(--acento)                /* Color del texto (cambia según el tipo de acción) */
+}
+
+@keyframes aparecer{
+  /* Animación de aparición del icono de la superposición */
+  from{ transform:scale(.5); opacity:0 }  /* Estado inicial: pequeño e invisible */
+  to  { transform:scale(1);  opacity:1 }  /* Estado final: tamaño real y totalmente visible */
+}
+
+/* ════════════════════════════════════════════
+   BARRA DE ESTADO DEL MICRÓFONO
+   ════════════════════════════════════════════ */
+
+.barraEstado{
+  display:flex;                        /* Flexbox horizontal: punto indicador + texto */
+  align-items:center;                  /* Alineación vertical centrada */
+  gap:12px;                            /* Separación entre el punto y el texto */
+  background:var(--tarjeta);          /* Fondo de tarjeta oscuro */
+  border-radius:12px;                  /* Esquinas redondeadas */
+  padding:14px 18px;                   /* Relleno interior */
+  border:1px solid var(--borde)        /* Borde sutil */
+}
+
+.puntoMicrofono{
+  width:14px;                                    /* Ancho del círculo indicador */
+  height:14px;                                   /* Alto del círculo indicador */
+  border-radius:50%;                             /* Convierte el cuadrado en círculo */
+  background:var(--atenuado);                   /* Estado inicial: gris (inactivo) */
+  transition:background .3s, box-shadow .3s;    /* Transición suave al cambiar de estado */
+  flex-shrink:0                                  /* El punto NO se encoge si el texto es largo */
+}
+
+.puntoMicrofono.activo{
+  /* Estado: micrófono activo y escuchando */
+  background:var(--verde);                        /* Color verde */
+  box-shadow:0 0 12px var(--verde);              /* Halo de brillo verde */
+  animation:parpadear 1s infinite                 /* Parpadeo continuo para indicar actividad */
+}
+
+.puntoMicrofono.error{
+  /* Estado: error de micrófono */
+  background:var(--acento2);              /* Color rosa para indicar error */
+  box-shadow:0 0 12px var(--acento2)     /* Halo de brillo rosa */
+}
+
+@keyframes parpadear{
+  /* Animación de parpadeo para el punto del micrófono activo */
+  50%{ opacity:.3 }   /* A mitad del ciclo baja al 30% de opacidad; al 0% y 100% es opaco */
+}
+
+#estadoMicrofono{
+  font-size:.9rem;        /* Texto de estado ligeramente más pequeño que el base */
+  color:var(--atenuado);  /* Color atenuado para texto secundario */
+  flex:1                  /* Ocupa todo el espacio restante en el contenedor flex */
+}
+
+#estadoMicrofono b{
+  color:var(--texto)   /* El texto en <b> dentro del estado usa el color principal (más brillante) */
+}
+
+/* ════════════════════════════════════════════
+   FILAS DE CONTROL (Volumen / Inclinación)
+   ════════════════════════════════════════════ */
+
+.fila{
+  display:flex;                       /* Flexbox horizontal: etiqueta + barra + porcentaje */
+  align-items:center;                 /* Alineación vertical centrada */
+  gap:10px;                           /* Separación entre elementos */
+  background:var(--tarjeta);         /* Fondo de tarjeta oscuro */
+  border-radius:12px;                 /* Esquinas redondeadas */
+  padding:12px 18px;                  /* Relleno interior */
+  border:1px solid var(--borde)       /* Borde sutil */
+}
+
+.fila label{
+  font-size:.85rem;       /* Tamaño de los emojis de las etiquetas */
+  color:var(--atenuado);  /* Color atenuado */
+  white-space:nowrap      /* Evita que la etiqueta se parta en dos líneas */
+}
+
+.pistaProgreso{
+  /* Contenedor (track) de las barras de progreso de volumen e inclinación */
+  flex:1;                           /* Ocupa todo el espacio disponible en la fila */
+  height:6px;                       /* Altura delgada de la barra */
+  background:rgba(255,255,255,.1);  /* Fondo del track: blanco al 10% */
+  border-radius:4px;                /* Extremos redondeados */
+  overflow:hidden;                  /* Recorta el relleno en la barra de volumen */
+  position:relative                 /* Necesario para posicionar el cursorInclinacion dentro */
+}
+
+#rellenoVolumen{
+  /* Relleno activo de la barra de volumen */
+  height:100%;                                                        /* Ocupa toda la altura del track */
+  width:100%;                                                         /* Ajustado dinámicamente por JS */
+  background:linear-gradient(90deg,var(--acento),var(--acento2));    /* Degradado horizontal violeta→rosa */
+  transition:width .3s                                                /* Animación suave al cambiar el volumen */
+}
+
+#porcentajeVolumen{
+  font-size:.85rem;    /* Texto del porcentaje de volumen (ej: "80%") */
+  color:var(--texto);  /* Color principal */
+  width:42px;          /* Ancho fijo para evitar saltos de layout al cambiar el número */
+  text-align:right     /* Alineado a la derecha para que los dígitos estén alineados */
+}
+
+#cursorInclinacion{
+  /* Cursor circular que indica la inclinación lateral del dispositivo */
+  width:14px;                           /* Ancho del punto indicador */
+  height:14px;                          /* Alto del punto indicador */
+  border-radius:50%;                    /* Forma circular */
+  background:var(--acento2);           /* Color rosa */
+  box-shadow:0 0 8px var(--acento2);   /* Halo de brillo rosa */
+  position:absolute;                    /* Posicionado dentro de .pistaProgreso */
+  top:50%;                              /* Centrado verticalmente respecto al track */
+  transform:translateY(-50%);           /* Corrección exacta del centrado vertical */
+  left:50%;                             /* Posición inicial: centro (gamma=0°) */
+  margin-left:-7px;                     /* Compensa la mitad del ancho (14px/2) para centrar el punto */
+  transition:left .1s                   /* Movimiento suave del indicador al inclinar el dispositivo */
+}
+
+/* ════════════════════════════════════════════
+   BARRA LATERAL (Sidebar)
+   ════════════════════════════════════════════ */
+
+.barraLateral{
+  display:flex;           /* Flexbox vertical */
+  flex-direction:column;  /* Apila: botón, tarjeta de comandos, tarjeta de gestos, historial */
+  gap:16px                /* 16px de separación entre cada elemento */
+}
+
+.tarjeta{
+  background:var(--tarjeta);           /* Fondo de tarjeta oscuro */
+  border:1px solid var(--borde);       /* Borde sutil */
+  border-radius:16px;                  /* Esquinas más redondeadas */
+  padding:20px                         /* Relleno interior generoso */
+}
+
+.tarjeta h3{
+  font-size:.78rem;                    /* Título muy pequeño estilo etiqueta de sección */
+  text-transform:uppercase;            /* Todo en mayúsculas */
+  letter-spacing:1px;                  /* Mayor separación entre letras para efecto de label */
+  color:var(--atenuado);              /* Color atenuado */
+  margin-bottom:14px;                  /* Separación entre el título y el contenido */
+  display:flex;                        /* Flexbox para alinear el puntito + texto */
+  align-items:center;                  /* Alineación vertical */
+  gap:8px                              /* Separación entre el puntito y el texto del título */
+}
+
+.puntito{
+  width:8px;                    /* Ancho del punto decorativo */
+  height:8px;                   /* Alto del punto decorativo */
+  border-radius:50%;            /* Forma circular */
+  background:var(--acento);    /* Color por defecto violeta (se sobreescribe inline en HTML) */
+  flex-shrink:0                 /* El punto no se encoge */
+}
+
+/* ════════════════════════════════════════════
+   LISTA DE COMANDOS DE VOZ
+   ════════════════════════════════════════════ */
+
+.listaComandos{
+  list-style:none;               /* Elimina los bullets predeterminados de <ul> */
+  display:flex;                  /* Flexbox vertical */
+  flex-direction:column;         /* Cada <li> ocupa su propia fila */
+  gap:8px                        /* 8px de separación entre comandos */
+}
+
+.listaComandos li{
+  display:flex;                             /* Flexbox horizontal: insignia + nombre + descripción */
+  align-items:center;                       /* Alineación vertical */
+  gap:10px;                                 /* Separación entre elementos del item */
+  padding:10px 12px;                        /* Relleno interior */
+  border-radius:10px;                       /* Esquinas redondeadas */
+  background:rgba(255,255,255,.03);        /* Fondo muy sutil */
+  border:1px solid rgba(255,255,255,.06);  /* Borde muy sutil */
+  font-size:.9rem;                          /* Tamaño de fuente del nombre del comando */
+  transition:background .2s, border .2s    /* Transición suave al activarse el comando */
+}
+
+.listaComandos li.activo{
+  /* Estado visual cuando un comando ha sido reconocido y ejecutado */
+  background:rgba(108,99,255,.15);   /* Fondo violeta semitransparente */
+  border-color:var(--acento)         /* Borde violeta brillante */
+}
+
+.insignia{
+  /* Píldora de color que muestra el símbolo/icono del comando */
+  background:linear-gradient(135deg,var(--acento),var(--acento2)); /* Degradado violeta→rosa */
+  border-radius:6px;    /* Esquinas redondeadas */
+  padding:2px 8px;      /* Relleno compacto */
+  font-size:.75rem;     /* Tamaño pequeño */
+  font-weight:700;      /* Negrita */
+  white-space:nowrap    /* El contenido no se parte en dos líneas */
+}
+
+.descripcion{
+  font-size:.82rem;        /* Descripción del efecto del comando (ej: "Inicia el video") */
+  color:var(--atenuado);   /* Color atenuado */
+  margin-left:auto         /* Empuja la descripción al extremo derecho del flex container */
+}
+
+/* ════════════════════════════════════════════
+   FILAS INFORMATIVAS DE GESTOS
+   ════════════════════════════════════════════ */
+
+.filaGesto{
+  display:flex;                             /* Flexbox horizontal: icono + texto informativo */
+  align-items:center;                       /* Alineación vertical */
+  gap:10px;                                 /* Separación entre el emoji y el texto */
+  padding:9px 12px;                         /* Relleno interior */
+  border-radius:10px;                       /* Esquinas redondeadas */
+  background:rgba(255,255,255,.03);        /* Fondo muy sutil */
+  border:1px solid rgba(255,255,255,.06);  /* Borde muy sutil */
+  font-size:.85rem;                         /* Tamaño de texto */
+  margin-bottom:8px                         /* Separación inferior entre filas de gesto */
+}
+
+/* ════════════════════════════════════════════
+   HISTORIAL DE COMANDOS
+   ════════════════════════════════════════════ */
+
+#historial{
+  height:130px;           /* Altura fija del panel de historial */
+  overflow-y:auto;        /* Scroll vertical cuando el contenido supera la altura */
+  display:flex;           /* Flexbox para apilar las entradas */
+  flex-direction:column;  /* Las entradas nuevas se insertan arriba con prepend() en JS */
+  gap:4px                 /* 4px de separación entre entradas */
+}
+
+#historial::-webkit-scrollbar{
+  width:4px   /* Scrollbar muy delgado para no ocupar espacio visual */
+}
+
+#historial::-webkit-scrollbar-thumb{
+  background:var(--borde);   /* Color del pulgar del scrollbar */
+  border-radius:4px           /* Extremos redondeados del pulgar */
+}
+
+.entrada{
+  /* Entrada genérica del historial */
+  font-size:.78rem;                         /* Texto muy pequeño */
+  padding:5px 8px;                          /* Relleno compacto */
+  border-radius:6px;                        /* Esquinas redondeadas */
+  background:rgba(255,255,255,.03);        /* Fondo muy sutil */
+  border-left:2px solid var(--atenuado);   /* Borde izquierdo de color (indica tipo de entrada) */
+  color:var(--atenuado)                     /* Texto atenuado */
+}
+
+.entrada.exitoso{
+  /* Variante: acción ejecutada con éxito */
+  border-left-color:var(--verde);   /* Borde verde */
+  color:var(--verde)                /* Texto verde */
+}
+
+.entrada.error{
+  /* Variante: error o comando no reconocido */
+  border-left-color:var(--acento2);   /* Borde rosa */
+  color:var(--acento2)                /* Texto rosa */
+}
+
+.entrada .marca{
+  opacity:.55;      /* La marca de tiempo es más tenue (55% de opacidad) */
+  margin-right:6px  /* Separación entre el timestamp y el mensaje */
+}
+
+/* ════════════════════════════════════════════
+   BOTÓN PRINCIPAL
+   ════════════════════════════════════════════ */
+
+#boton{
+  width:100%;          /* El botón ocupa todo el ancho de la barra lateral */
+  padding:14px;        /* Relleno generoso para un botón grande y clicable */
+  background:linear-gradient(135deg,var(--acento),var(--acento2)); /* Degradado violeta→rosa */
+  border:none;         /* Sin borde nativo del navegador */
+  border-radius:12px;  /* Esquinas redondeadas */
+  color:#fff;          /* Texto blanco */
+  font-size:1rem;      /* Tamaño de fuente base */
+  font-weight:700;     /* Negrita */
+  cursor:pointer;      /* Cursor de mano para indicar que es clicable */
+  letter-spacing:.5px; /* Ligero espaciado entre letras */
+  transition:transform .15s, opacity .15s  /* Transición para el efecto hover */
+}
+
+#boton:hover{
+  transform:translateY(-1px);  /* Se eleva 1px al pasar el ratón (efecto de levantamiento) */
+  opacity:.9                   /* Ligeramente más transparente para dar feedback visual */
+}
+
+/* ════════════════════════════════════════════
+   NOTIFICACIÓN FLOTANTE (Toast)
+   ════════════════════════════════════════════ */
+
+#notificacion{
+  position:fixed;              /* Posición fija: no se mueve con el scroll */
+  bottom:28px;                 /* 28px desde el borde inferior de la pantalla */
+  left:50%;                    /* Inicio del posicionamiento desde el centro horizontal */
+  transform:translateX(-50%) translateY(80px);
+  /* translateX(-50%): centra el elemento restando la mitad de su propio ancho
+     translateY(80px): desplaza 80px hacia abajo → estado OCULTO fuera de pantalla */
+  background:var(--tarjeta);              /* Fondo de tarjeta oscuro */
+  border:1px solid var(--borde);          /* Borde sutil */
+  backdrop-filter:blur(12px);             /* Efecto cristal */
+  padding:11px 24px;                      /* Relleno interior */
+  border-radius:30px;                     /* Forma de píldora */
+  font-size:.9rem;                        /* Tamaño de texto */
+  box-shadow:0 8px 32px rgba(0,0,0,.5);  /* Sombra pronunciada para sensación de elevación */
+  transition:transform .4s cubic-bezier(.175,.885,.32,1.275), opacity .4s;
+  /* Animación de entrada con curva "spring" (rebote suave) de 400ms */
+  opacity:0;      /* Invisible por defecto */
+  z-index:999     /* Por encima de casi todo el contenido de la página */
+}
+
+#notificacion.visible{
+  /* Estado VISIBLE de la notificación */
+  transform:translateX(-50%) translateY(0);  /* Vuelve a su posición vertical normal */
+  opacity:1                                   /* Completamente visible */
+}
+
+#notificacion.exitoso{
+  border-color:var(--verde);   /* Borde verde para mensajes de confirmación */
+  color:var(--verde)           /* Texto verde */
+}
+
+#notificacion.error{
+  border-color:var(--acento2);  /* Borde rosa para mensajes de error */
+  color:var(--acento2)          /* Texto rosa */
+}
+
+/* ════════════════════════════════════════════
+   DISEÑO RESPONSIVE (Móvil)
+   ════════════════════════════════════════════ */
+
+@media(max-width:768px){
+  /* Para pantallas de 768px o menos (tablets y móviles) */
+
+  main{ grid-template-columns:1fr }
+  /* Colapsa el grid de 2 columnas a una sola columna apilada */
+
+  .barraLateral{ order:-1 }
+  /* En móvil, la barra lateral aparece ANTES del video en el flujo visual
+     usando order negativo de flexbox/grid */
+}

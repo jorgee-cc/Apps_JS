@@ -1,0 +1,61 @@
+<!DOCTYPE html> 
+<html lang="es"> 
+<head> 
+<meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Clima por Voz</title> 
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"> 
+    <link rel="stylesheet" href="styles.css"> 
+    </head> 
+<body> 
+<div class="container"> 
+    <header> 
+        <h1 class="title">Clima por Voz</h1> 
+            <p class="subtitle">SpeechRecognition · Geolocation · Open-Meteo API</p> 
+            </header> 
+        <div class="mic-section"> 
+        <button class="mic-btn" id="botonMicrofono" onclick="alternarEscucha()" title="Activar micrófono"> 
+            <span class="mic-icon" id="iconoMicrofono">🎙️</span> 
+                </button> 
+            <p class="mic-label" id="etiquetaMicrofono">Pulsa para hablar</p> 
+            </div> 
+        <div class="transcript-box" id="cajaTranscripcion"> 
+        <span class="transcript-label">Voz:</span> 
+            <span class="transcript-text" id="textoTranscrito">—</span> 
+            </div> 
+        <p class="status" id="estadoSistema">Di "¿Cuál es el clima?" para comenzar</p> 
+        <div class="weather-card" id="tarjetaClima"> 
+        <div class="card-header"> 
+            <div class="location-info"> 
+                <span class="location-name" id="nombreUbicacion">Tu ubicación</span> 
+                    <span class="location-coords" id="coordenadasUbicacion"></span> 
+                    </div> 
+                <span class="weather-emoji" id="emojiClima">🌤️</span> 
+                </div> 
+            <div class="card-body"> 
+            <div class="stat-block"> 
+                <div class="stat-label">🌡️ Temperatura</div> 
+                    <div class="stat-value" id="valorTemperatura">—<span class="stat-unit">°C</span></div> 
+                    </div> 
+                <div class="stat-block"> 
+                <div class="stat-label">💨 Viento</div> 
+                    <div class="stat-value wind-value" id="valorViento">—<span class="stat-unit">km/h</span></div> 
+                    </div> 
+                <div class="stat-block"> 
+                <div class="stat-label">📡 Código WMO</div> 
+                    <div class="stat-value code-value" id="valorCodigo">—</div> 
+                    </div> 
+                <div class="stat-block"> 
+                <div class="stat-label">🕐 Actualizado</div> 
+                    <div class="stat-value time-value" id="valorTiempo">—</div> 
+                    </div> 
+                </div> 
+            </div> 
+        <div class="error-card" id="tarjetaError"></div> 
+        <div class="hint"> 
+        Di <span>"¿cuál es el clima?"</span> · <span>"qué tiempo hace"</span> · <span>"clima"</span> 
+            </div> 
+        </div> 
+    <script src="script.js"></script> 
+    </body> 
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PinchZoom</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Clash+Display:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f0ede8;
+      --surface: #fff;
+      --border: #d8d4cd;
+      --ink: #1a1714;
+      --muted: #9e9890;
+      --accent: #e8472a;
+      --accent2: #2a6ee8;
+      --shadow: rgba(26,23,20,0.12);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 12px 18px 10px;
+      background: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    header h1 em {
+      color: var(--accent);
+      font-style: normal;
+    }
+    .badge {
+      font-size: 0.6rem;
+      padding: 3px 9px;
+      border-radius: 20px;
+      border: 1px solid #ffffff30;
+      color: #ffffff60;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ── DATA STRIP ── */
+    .data-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--ink);
+      border-top: 1px solid #ffffff10;
+      flex-shrink: 0;
+    }
+    .data-cell {
+      padding: 6px 10px 8px;
+      text-align: center;
+      position: relative;
+    }
+    .data-cell:not(:last-child)::after {
+      content:'';
+      position:absolute;
+      right:0; top:20%; height:60%;
+      width:1px;
+      background: #ffffff15;
+    }
+    .data-cell .lbl {
+      font-size: 0.5rem;
+      color: #ffffff40;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .data-cell .val {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #fff;
+    }
+    #val-scale  { color: var(--accent); }
+    #val-rotate { color: #7eb8ff; }
+    #val-fingers{ color: #a0e8a0; }
+
+    /* ── STAGE ── */
+    #stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 30% 40%, rgba(232,71,42,0.06), transparent 55%),
+        radial-gradient(circle at 75% 70%, rgba(42,110,232,0.05), transparent 50%),
+        var(--bg);
+      /* subtle dot grid */
+      background-image:
+        radial-gradient(circle at 30% 40%, rgba(232,71,42,0.06), transparent 55%),
+        radial-gradient(circle at 75% 70%, rgba(42,110,232,0.05), transparent 50%),
+        radial-gradient(circle, #b8b4ae 1px, transparent 1px);
+      background-size: auto, auto, 28px 28px;
+      touch-action: none;
+      cursor: grab;
+    }
+    #stage:active { cursor: grabbing; }
+
+    /* ── IMAGE WRAPPER ── */
+    #img-wrapper {
+      position: absolute;
+      transform-origin: center center;
+      will-change: transform;
+      transition: none;
+    }
+
+    #img-wrapper img {
+      width: 240px;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 16px;
+      display: block;
+      box-shadow:
+        0 4px 16px var(--shadow),
+        0 1px 3px var(--shadow);
+      pointer-events: none;
+      border: 4px solid var(--surface);
+    }
+
+    /* Caption */
+    .img-caption {
+      position: absolute;
+      bottom: -36px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.6rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── TOUCH INDICATORS ── */
+    .touch-dot {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: rgba(232,71,42,0.12);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 50;
+      transition: opacity 0.15s;
+    }
+    .touch-dot.second {
+      border-color: var(--accent2);
+      background: rgba(42,110,232,0.12);
+    }
+    .touch-line {
+      position: absolute;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform-origin: left center;
+      pointer-events: none;
+      z-index: 49;
+      opacity: 0.5;
+    }
+
+    /* ── GESTURE HINT ── */
+    #hint-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.5s;
+    }
+    #hint-overlay.hidden { opacity: 0; }
+    .hint-icon {
+      font-size: 3rem;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+    .hint-text {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.8;
+    }
+    .hint-text strong { color: var(--ink); }
+
+    /* ── BOTTOM PANEL ── */
+    .bottom-panel {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Visual angle wheel */
+    .transform-display {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .angle-ring {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+    .angle-ring svg {
+      width: 100%;
+      height: 100%;
+    }
+    #ring-progress {
+      transition: stroke-dashoffset 0.1s;
+    }
+    .angle-needle {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 18px; height: 2px;
+      background: var(--accent);
+      border-radius: 1px;
+      transform-origin: left center;
+      transition: transform 0.1s;
+    }
+
+    .scale-bars {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .scale-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .scale-row span {
+      font-size: 0.6rem;
+      color: var(--muted);
+      width: 42px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .scale-track {
+      flex: 1;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      position: relative;
+      overflow: hidden;
+    }
+    .scale-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--accent);
+      transition: width 0.1s;
+    }
+    .rotate-fill {
+      background: var(--accent2);
+    }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 10px; }
+    button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    button:hover { background: var(--bg); }
+    #btn-reset {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    #btn-reset:hover { opacity: 0.85; }
+    #btn-image {
+      color: var(--accent2);
+      border-color: var(--accent2);
+    }
+
+    /* Toast */
+    #toast {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 8px 18px;
+      border-radius: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s;
+      white-space: nowrap;
+      z-index: 100;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Pinch<em>Zoom</em></h1>
+  <div class="badge">Multi-touch</div>
+</header>
+
+<div class="data-strip">
+  <div class="data-cell">
+    <span class="lbl">Escala</span>
+    <span class="val" id="val-scale">×1.00</span>
+  </div>
+  <div class="data-cell">
+    <span class="lbl">Rotación</span>
+    <span class="val" id="val-rotate">0.0°</span>
+  </div>
+  <div class="data-cell">
+    <span class="lbl">Dedos</span>
+    <span class="val" id="val-fingers">0</span>
+  </div>
+</div>
+
+<div id="stage">
+  <div id="hint-overlay">
+    <div class="hint-icon">🤌</div>
+    <p class="hint-text">
+      <strong>Pellizca</strong> para hacer zoom<br>
+      <strong>Rota</strong> los dedos para girar<br>
+      <strong>Un dedo</strong> para mover
+    </p>
+  </div>
+
+  <div id="img-wrapper">
+    <img id="main-img"
+      src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=480&q=80"
+      alt="Paisaje de montaña"
+      crossorigin="anonymous"
+    />
+    <div class="img-caption">🏔 Pellizca, rota y arrastra</div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<div class="bottom-panel">
+  <div class="transform-display">
+
+    <!-- Rueda de ángulo -->
+    <div class="angle-ring">
+      <svg viewBox="0 0 52 52">
+        <circle cx="26" cy="26" r="22" fill="none" stroke="#e8e4df" stroke-width="4"/>
+        <circle id="ring-progress" cx="26" cy="26" r="22" fill="none"
+          stroke="#2a6ee8" stroke-width="4"
+          stroke-dasharray="138.2" stroke-dashoffset="138.2"
+          stroke-linecap="round"
+          transform="rotate(-90 26 26)"/>
+      </svg>
+      <div class="angle-needle" id="angle-needle"></div>
+    </div>
+
+    <!-- Barras escala y rotación -->
+    <div class="scale-bars">
+      <div class="scale-row">
+        <span>Zoom</span>
+        <div class="scale-track">
+          <div class="scale-fill" id="scale-fill" style="width:25%"></div>
+        </div>
+      </div>
+      <div class="scale-row">
+        <span>Rotación</span>
+        <div class="scale-track">
+          <div class="scale-fill rotate-fill" id="rotate-fill" style="width:50%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button id="btn-reset">↺ Reset</button>
+    <button id="btn-image">🖼 Cambiar imagen</button>
+  </div>
+</div>
+
+<script>
+// ── REFERENCIAS DOM ────────────────────────────────────────────────────────────
+const stage      = document.getElementById('stage');
+const wrapper    = document.getElementById('img-wrapper');
+const hint       = document.getElementById('hint-overlay');
+const ringProg   = document.getElementById('ring-progress');
+const needle     = document.getElementById('angle-needle');
+const scaleFill  = document.getElementById('scale-fill');
+const rotateFill = document.getElementById('rotate-fill');
+const toast      = document.getElementById('toast');
+
+// ── ESTADO DE TRANSFORMACIÓN ──────────────────────────────────────────────────
+let curScale  = 1;
+let curRotate = 0;
+let curX      = 0;  // posición centro (offset desde el centro del stage)
+let curY      = 0;
+
+// ── ESTADO DE GESTOS ──────────────────────────────────────────────────────────
+let initDist   = null;   // distancia inicial entre dos dedos
+let initAngle  = null;   // ángulo inicial entre dos dedos
+let initScale  = 1;      // escala cuando empieza el pinch
+let initRotate = 0;      // rotación cuando empieza el pinch
+let initMidX   = 0;      // punto medio inicial X
+let initMidY   = 0;      // punto medio inicial Y
+let initX      = 0;      // posición imagen al inicio del drag
+let initY      = 0;
+
+// Un solo dedo: drag
+let dragStartX = 0;
+let dragStartY = 0;
+
+// Indicadores visuales
+let dot1, dot2, line1;
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function getDistance(t1, t2) {
+  const dx = t2.clientX - t1.clientX;
+  const dy = t2.clientY - t1.clientY;
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+function getAngle(t1, t2) {
+  return Math.atan2(
+    t2.clientY - t1.clientY,
+    t2.clientX - t1.clientX
+  ) * 180 / Math.PI;
+}
+
+function getMidpoint(t1, t2) {
+  return {
+    x: (t1.clientX + t2.clientX) / 2,
+    y: (t1.clientY + t2.clientY) / 2
+  };
+}
+
+// ── APLICAR TRANSFORMACIÓN ────────────────────────────────────────────────────
+function applyTransform() {
+  wrapper.style.transform =
+    `translate(${curX}px, ${curY}px) scale(${curScale}) rotate(${curRotate}deg)`;
+  updateUI();
+}
+
+// ── ACTUALIZAR UI ─────────────────────────────────────────────────────────────
+function updateUI() {
+  document.getElementById('val-scale').textContent  = '×' + curScale.toFixed(2);
+  document.getElementById('val-rotate').textContent = curRotate.toFixed(1) + '°';
+
+  // Barra zoom: 0.2x → 0% | 1x → 25% | 5x → 100%
+  const zoomPct = Math.min(((curScale - 0.2) / 4.8) * 100, 100);
+  scaleFill.style.width = Math.max(zoomPct, 2) + '%';
+
+  // Barra rotación: -180 → 0% | 0 → 50% | 180 → 100%
+  const normRot = ((curRotate % 360) + 360) % 360;
+  const rotPct  = (normRot / 360) * 100;
+  rotateFill.style.width = rotPct + '%';
+
+  // Rueda SVG
+  const circumference = 138.2;
+  const offset = circumference - (rotPct / 100) * circumference;
+  ringProg.style.strokeDashoffset = offset;
+
+  // Aguja
+  needle.style.transform = `translateY(-50%) rotate(${curRotate}deg)`;
+}
+
+// ── TOUCH START ───────────────────────────────────────────────────────────────
+stage.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  hint.classList.add('hidden');
+
+  const touches = e.touches;
+  document.getElementById('val-fingers').textContent = touches.length;
+
+  showTouchDots(touches);
+
+  if (touches.length === 1) {
+    // Inicio drag
+    dragStartX = touches[0].clientX - curX;
+    dragStartY = touches[0].clientY - curY;
+
+  } else if (touches.length === 2) {
+    // Inicio pinch + rotate
+    initDist   = getDistance(touches[0], touches[1]);
+    initAngle  = getAngle(touches[0], touches[1]);
+    initScale  = curScale;
+    initRotate = curRotate;
+    const mid  = getMidpoint(touches[0], touches[1]);
+    initMidX   = mid.x;
+    initMidY   = mid.y;
+    initX      = curX;
+    initY      = curY;
+  }
+}, { passive: false });
+
+// ── TOUCH MOVE ────────────────────────────────────────────────────────────────
+stage.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  const touches = e.touches;
+  document.getElementById('val-fingers').textContent = touches.length;
+
+  updateTouchDots(touches);
+
+  if (touches.length === 1) {
+    // Mover con un dedo
+    curX = touches[0].clientX - dragStartX;
+    curY = touches[0].clientY - dragStartY;
+
+  } else if (touches.length === 2) {
+    // ── ZOOM (escala) ──────────────────────────────────────────────────────
+    const newDist  = getDistance(touches[0], touches[1]);
+    const scaleFactor = newDist / initDist;
+    curScale = Math.min(Math.max(initScale * scaleFactor, 0.2), 6);
+
+    // ── ROTACIÓN ───────────────────────────────────────────────────────────
+    const newAngle = getAngle(touches[0], touches[1]);
+    const deltaAngle = newAngle - initAngle;
+    curRotate = initRotate + deltaAngle;
+
+    // ── TRASLACIÓN del punto medio ─────────────────────────────────────────
+    const newMid = getMidpoint(touches[0], touches[1]);
+    curX = initX + (newMid.x - initMidX);
+    curY = initY + (newMid.y - initMidY);
+  }
+
+  applyTransform();
+}, { passive: false });
+
+// ── TOUCH END ─────────────────────────────────────────────────────────────────
+stage.addEventListener('touchend', (e) => {
+  e.preventDefault();
+  const remaining = e.touches.length;
+  document.getElementById('val-fingers').textContent = remaining;
+
+  if (remaining < 2) {
+    initDist  = null;
+    initAngle = null;
+  }
+
+  if (remaining === 1) {
+    // Retomar drag desde posición actual
+    dragStartX = e.touches[0].clientX - curX;
+    dragStartY = e.touches[0].clientY - curY;
+  }
+
+  if (remaining === 0) {
+    hideTouchDots();
+  }
+}, { passive: false });
+
+// ── TOUCH CANCEL ─────────────────────────────────────────────────────────────
+stage.addEventListener('touchcancel', () => {
+  initDist = null;
+  hideTouchDots();
+  document.getElementById('val-fingers').textContent = '0';
+});
+
+// ── INDICADORES VISUALES ──────────────────────────────────────────────────────
+function showTouchDots(touches) {
+  hideTouchDots();
+
+  if (touches.length >= 1) {
+    dot1 = createDot(touches[0].clientX, touches[0].clientY, false);
+  }
+  if (touches.length >= 2) {
+    dot2 = createDot(touches[1].clientX, touches[1].clientY, true);
+    line1 = createLine(touches[0], touches[1]);
+  }
+}
+
+function updateTouchDots(touches) {
+  if (dot1 && touches[0]) moveDot(dot1, touches[0].clientX, touches[0].clientY);
+  if (dot2 && touches[1]) moveDot(dot2, touches[1].clientX, touches[1].clientY);
+  if (line1 && touches[0] && touches[1]) updateLine(line1, touches[0], touches[1]);
+}
+
+function hideTouchDots() {
+  [dot1, dot2, line1].forEach(el => el && el.remove());
+  dot1 = dot2 = line1 = null;
+}
+
+function createDot(x, y, second) {
+  const d = document.createElement('div');
+  d.className = 'touch-dot' + (second ? ' second' : '');
+  moveDot(d, x, y);
+  stage.appendChild(d);
+  return d;
+}
+
+function moveDot(el, x, y) {
+  const r = stage.getBoundingClientRect();
+  el.style.left = (x - r.left) + 'px';
+  el.style.top  = (y - r.top)  + 'px';
+}
+
+function createLine(t1, t2) {
+  const l = document.createElement('div');
+  l.className = 'touch-line';
+  stage.appendChild(l);
+  updateLine(l, t1, t2);
+  return l;
+}
+
+function updateLine(el, t1, t2) {
+  const r    = stage.getBoundingClientRect();
+  const x1   = t1.clientX - r.left;
+  const y1   = t1.clientY - r.top;
+  const x2   = t2.clientX - r.left;
+  const y2   = t2.clientY - r.top;
+  const dist = getDistance(t1, t2);
+  const ang  = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+  el.style.left      = x1 + 'px';
+  el.style.top       = y1 + 'px';
+  el.style.width     = dist + 'px';
+  el.style.transform = `rotate(${ang}deg)`;
+}
+
+// ── SOPORTE RATÓN (PC / DevTools) ─────────────────────────────────────────────
+let mouseDown = false;
+let mouseDragX = 0, mouseDragY = 0;
+let mouseWheelScale = 1;
+
+stage.addEventListener('mousedown', (e) => {
+  mouseDown = true;
+  mouseDragX = e.clientX - curX;
+  mouseDragY = e.clientY - curY;
+});
+window.addEventListener('mouseup',   () => mouseDown = false);
+window.addEventListener('mousemove', (e) => {
+  if (!mouseDown) return;
+  curX = e.clientX - mouseDragX;
+  curY = e.clientY - mouseDragY;
+  applyTransform();
+});
+stage.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const delta = e.deltaY > 0 ? 0.9 : 1.1;
+  curScale = Math.min(Math.max(curScale * delta, 0.2), 6);
+  if (e.shiftKey) curRotate += e.deltaY > 0 ? -5 : 5;
+  applyTransform();
+}, { passive: false });
+
+// ── RESET ─────────────────────────────────────────────────────────────────────
+document.getElementById('btn-reset').addEventListener('click', () => {
+  curScale = 1; curRotate = 0; curX = 0; curY = 0;
+  wrapper.style.transition = 'transform 0.4s cubic-bezier(0.34,1.56,0.64,1)';
+  applyTransform();
+  setTimeout(() => wrapper.style.transition = 'none', 450);
+  showToast('↺ Transformación reseteada');
+});
+
+// ── CAMBIAR IMAGEN ────────────────────────────────────────────────────────────
+const IMAGES = [
+  { url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=480&q=80', label: '🏔 Montaña' },
+  { url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=480&q=80', label: '🌲 Bosque' },
+  { url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=480&q=80', label: '🏖 Playa' },
+  { url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=480&q=80', label: '🌌 Noche' },
+  { url: 'https://images.unsplash.com/photo-1551632811-561732d1e306?w=480&q=80', label: '🦅 Aventura' },
+];
+let imgIdx = 0;
+
+document.getElementById('btn-image').addEventListener('click', () => {
+  imgIdx = (imgIdx + 1) % IMAGES.length;
+  const img = document.getElementById('main-img');
+  img.style.opacity = '0';
+  img.style.transition = 'opacity 0.3s';
+  setTimeout(() => {
+    img.src = IMAGES[imgIdx].url;
+    img.onload = () => {
+      img.style.opacity = '1';
+    };
+    document.querySelector('.img-caption').textContent = IMAGES[imgIdx].label;
+  }, 300);
+  showToast('Imagen: ' + IMAGES[imgIdx].label);
+});
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+let toastT;
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+applyTransform();
+
+// Hint desaparece al primer toque
+stage.addEventListener('touchstart', () => hint.classList.add('hidden'), { once: true });
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Gestor de Tareas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ░░ HEADER ░░ -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-dot"></span>
+        <span>TaskFlow</span>
+      </div>
+      <div class="stats">
+        <span id="stat-total">0 tareas</span>
+        <span class="sep">·</span>
+        <span id="stat-done">0 completadas</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ░░ MAIN ░░ -->
+  <main>
+
+    <!-- NEW TASK PANEL -->
+    <section class="panel panel--form" id="form-panel">
+      <h2 class="panel-title">Nueva tarea</h2>
+
+      <div class="field">
+        <label for="input-title">Título <span class="req">*</span></label>
+        <input id="input-title" type="text" placeholder="¿Qué hay que hacer?" maxlength="120" />
+      </div>
+
+      <div class="field">
+        <label for="input-desc">Descripción</label>
+        <textarea id="input-desc" placeholder="Detalles opcionales…" rows="3"></textarea>
+      </div>
+
+      <div class="field field--row">
+        <div class="field">
+          <label>Prioridad</label>
+          <div class="priority-selector">
+            <button class="prio-btn" data-value="low">Baja</button>
+            <button class="prio-btn prio-btn--active" data-value="medium">Media</button>
+            <button class="prio-btn" data-value="high">Alta</button>
+          </div>
+        </div>
+        <button class="btn-add" id="btn-add">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Añadir
+        </button>
+      </div>
+
+      <p class="error-msg" id="form-error"></p>
+    </section>
+
+    <!-- FILTERS -->
+    <div class="filter-bar">
+      <button class="filter-btn filter-btn--active" data-filter="all">Todas</button>
+      <button class="filter-btn" data-filter="pending">Pendientes</button>
+      <button class="filter-btn" data-filter="completed">Completadas</button>
+      <div class="filter-right">
+        <button class="filter-btn" id="btn-clear-done">Borrar completadas</button>
+      </div>
+    </div>
+
+    <!-- TASK LIST -->
+    <section class="task-list" id="task-list">
+      <div class="empty-state" id="empty-state">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="12" y="8" width="40" height="48" rx="4"/><line x1="22" y1="22" x2="42" y2="22"/><line x1="22" y1="32" x2="42" y2="32"/><line x1="22" y1="42" x2="34" y2="42"/></svg>
+        <p>No hay tareas aquí todavía.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ░░ EDIT MODAL ░░ -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Editar tarea</h3>
+        <button class="modal-close" id="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="field">
+        <label for="edit-title">Título <span class="req">*</span></label>
+        <input id="edit-title" type="text" maxlength="120" />
+      </div>
+      <div class="field">
+        <label for="edit-desc">Descripción</label>
+        <textarea id="edit-desc" rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label>Prioridad</label>
+        <div class="priority-selector" id="edit-priority-selector">
+          <button class="prio-btn" data-value="low">Baja</button>
+          <button class="prio-btn prio-btn--active" data-value="medium">Media</button>
+          <button class="prio-btn" data-value="high">Alta</button>
+        </div>
+      </div>
+      <p class="error-msg" id="edit-error"></p>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="modal-cancel">Cancelar</button>
+        <button class="btn-add" id="modal-save">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░ TOAST ░░ -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

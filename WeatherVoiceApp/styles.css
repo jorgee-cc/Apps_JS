@@ -1,0 +1,412 @@
+/* Variables CSS globales para colores y valores constantes */
+:root {
+    --bg: #0a0e1a;           /* Color de fondo principal (oscuro) */
+    --surface: #111827;      /* Color de superficie para elementos */
+    --surface2: #1a2235;     /* Color de superficie secundaria */
+    --accent: #38bdf8;       /* Color de acento principal (azul claro) */
+    --accent2: #818cf8;      /* Color de acento secundario (azul más oscuro) */
+    --hot: #fb923c;          /* Color para temperaturas calurosas */
+    --cold: #67e8f9;         /* Color para temperaturas frías */
+    --text: #e2e8f0;         /* Color del texto principal */
+    --muted: #64748b;        /* Color del texto secundario/muted */
+    --border: rgba(56, 189, 248, 0.15); /* Color de bordes sutiles */
+}
+
+/* Reset y estilos base para todos los elementos */
+* {
+    margin: 0;              /* Eliminar márgenes por defecto */
+    padding: 0;             /* Eliminar padding por defecto */
+    box-sizing: border-box; /* Incluir padding y border en el cálculo de dimensiones */
+}
+
+/* Estilos del cuerpo principal de la página */
+body {
+    font-family: 'Syne', sans-serif; /* Fuente principal para texto */
+    background: var(--bg);           /* Fondo oscuro */
+    color: var(--text);              /* Color de texto principal */
+    min-height: 100vh;               /* Altura mínima de viewport completo */
+    display: flex;                   /* Usar flexbox para centrar contenido */
+    flex-direction: column;          /* Dirección vertical */
+    align-items: center;             /* Centrar horizontalmente */
+    justify-content: center;         /* Centrar verticalmente */
+    padding: 2rem;                   /* Espaciado interno */
+    overflow: hidden;                /* Ocultar scrollbars */
+    position: relative;              /* Posicionamiento relativo para elementos hijos */
+}
+
+/* Fondo animado con rejilla sutil */
+body::before {
+    content: '';                     /* Elemento pseudo antes del body */
+    position: fixed;                 /* Posición fija respecto a viewport */
+    inset: 0;                        /* Cubrir todo el viewport */
+    background-image:
+        linear-gradient(rgba(56,189,248,0.04) 1px, transparent 1px), /* Líneas verticales */
+        linear-gradient(90deg, rgba(56,189,248,0.04) 1px, transparent 1px); /* Líneas horizontales */
+    background-size: 40px 40px;     /* Tamaño de la rejilla */
+    pointer-events: none;            /* No interferir con clics */
+    z-index: 0;                      /* Detrás de todo */
+}
+
+/* Efecto de resplandor radial en el fondo */
+body::after {
+    content: '';                     /* Elemento pseudo después del body */
+    position: fixed;                 /* Posición fija */
+    top: 50%;                        /* Centro vertical */
+    left: 50%;                       /* Centro horizontal */
+    transform: translate(-50%, -50%); /* Centrar completamente */
+    width: 600px;                    /* Ancho del resplandor */
+    height: 600px;                   /* Alto del resplandor */
+    background: radial-gradient(circle, rgba(56,189,248,0.06) 0%, transparent 70%); /* Gradiente radial */
+    pointer-events: none;            /* No interferir con interacciones */
+    z-index: 0;                      /* Detrás del contenido */
+}
+
+/* Contenedor principal que agrupa todos los elementos */
+.container {
+    position: relative;              /* Posicionamiento relativo */
+    z-index: 1;                      /* Encima del fondo */
+    width: 100%;                     /* Ancho completo */
+    max-width: 520px;                /* Ancho máximo para responsividad */
+}
+
+/* Estilos del encabezado */
+header {
+    text-align: center;              /* Texto centrado */
+    margin-bottom: 2.5rem;          /* Margen inferior */
+}
+
+/* Estilo del título principal */
+.title {
+    font-size: clamp(1.8rem, 5vw, 2.8rem); /* Tamaño responsivo */
+    font-weight: 800;               /* Peso de fuente muy grueso */
+    letter-spacing: -0.02em;        /* Espaciado de letras ajustado */
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%); /* Gradiente de color */
+    -webkit-background-clip: text;  /* Aplicar gradiente solo al texto (WebKit) */
+    -webkit-text-fill-color: transparent; /* Hacer texto transparente para mostrar gradiente */
+    background-clip: text;          /* Aplicar gradiente solo al texto (estándar) */
+    line-height: 1.1;               /* Altura de línea compacta */
+}
+
+/* Estilo del subtítulo */
+.subtitle {
+    font-family: 'Space Mono', monospace; /* Fuente monoespaciada */
+    font-size: 0.75rem;             /* Tamaño pequeño */
+    color: var(--muted);            /* Color muted */
+    margin-top: 0.5rem;            /* Margen superior */
+    letter-spacing: 0.12em;        /* Espaciado de letras amplio */
+    text-transform: uppercase;      /* Texto en mayúsculas */
+}
+
+/* Sección que contiene el botón del micrófono */
+.mic-section {
+    display: flex;                   /* Usar flexbox */
+    flex-direction: column;          /* Dirección vertical */
+    align-items: center;             /* Centrar horizontalmente */
+    gap: 1.2rem;                     /* Espacio entre elementos */
+    margin-bottom: 2rem;            /* Margen inferior */
+}
+
+/* Estilos del botón del micrófono */
+.mic-btn {
+    position: relative;              /* Posicionamiento relativo para efectos */
+    width: 100px;                    /* Ancho fijo */
+    height: 100px;                   /* Alto fijo */
+    border-radius: 50%;              /* Forma circular */
+    border: 2px solid var(--accent); /* Borde azul */
+    background: var(--surface);      /* Fondo de superficie */
+    cursor: pointer;                 /* Cursor de puntero */
+    display: flex;                   /* Usar flexbox */
+    align-items: center;             /* Centrar verticalmente */
+    justify-content: center;         /* Centrar horizontalmente */
+    transition: all 0.3s ease;       /* Transición suave en todas las propiedades */
+    outline: none;                   /* Sin outline por defecto */
+}
+
+/* Efecto hover del botón del micrófono */
+.mic-btn:hover {
+    background: rgba(56,189,248,0.1); /* Fondo ligeramente azul al hacer hover */
+    box-shadow: 0 0 30px rgba(56,189,248,0.3); /* Sombra azul brillante */
+    transform: scale(1.05);          /* Escalar ligeramente */
+}
+
+/* Estado del botón cuando está escuchando */
+.mic-btn.listening {
+    border-color: #f87171;           /* Borde rojo */
+    background: rgba(248,113,113,0.1); /* Fondo rojo claro */
+    animation: pulse-ring 1.2s ease-in-out infinite; /* Animación de pulso */
+}
+
+/* Estilo del ícono del micrófono */
+.mic-icon {
+    font-size: 2.2rem;              /* Tamaño grande */
+    transition: transform 0.2s;      /* Transición suave para transformaciones */
+}
+
+/* Animación del ícono cuando está escuchando */
+.mic-btn.listening .mic-icon {
+    animation: mic-bounce 0.6s ease infinite alternate; /* Animación de rebote */
+}
+
+/* Animación de anillo pulsante */
+@keyframes pulse-ring {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(248,113,113,0.4); /* Sin sombra */
+    }
+    50% {
+        box-shadow: 0 0 0 20px rgba(248,113,113,0); /* Sombra expandida */
+    }
+}
+
+/* Animación de rebote del micrófono */
+@keyframes mic-bounce {
+    from {
+        transform: scale(1);         /* Escala normal */
+    }
+    to {
+        transform: scale(1.15);      /* Escala aumentada */
+    }
+}
+
+/* Etiqueta del micrófono */
+.mic-label {
+    font-family: 'Space Mono', monospace; /* Fuente monoespaciada */
+    font-size: 0.72rem;             /* Tamaño pequeño */
+    color: var(--muted);            /* Color muted */
+    text-transform: uppercase;      /* Mayúsculas */
+    letter-spacing: 0.1em;          /* Espaciado amplio */
+    text-align: center;             /* Texto centrado */
+}
+
+/* Caja que muestra la transcripción de voz */
+.transcript-box {
+    background: var(--surface);      /* Fondo de superficie */
+    border: 1px solid var(--border); /* Borde sutil */
+    border-radius: 12px;             /* Bordes redondeados */
+    padding: 1rem 1.25rem;          /* Espaciado interno */
+    margin-bottom: 1.5rem;          /* Margen inferior */
+    min-height: 52px;               /* Altura mínima */
+    display: flex;                   /* Usar flexbox */
+    align-items: center;             /* Centrar verticalmente */
+    gap: 0.6rem;                     /* Espacio entre elementos */
+    transition: border-color 0.3s;  /* Transición suave del borde */
+}
+
+/* Estado activo de la caja de transcripción */
+.transcript-box.active {
+    border-color: rgba(56,189,248,0.4); /* Borde azul más visible */
+}
+
+/* Etiqueta de la transcripción */
+.transcript-label {
+    font-family: 'Space Mono', monospace; /* Fuente monoespaciada */
+    font-size: 0.65rem;             /* Tamaño pequeño */
+    color: var(--muted);            /* Color muted */
+    text-transform: uppercase;      /* Mayúsculas */
+    white-space: nowrap;            /* No dividir líneas */
+    flex-shrink: 0;                 /* No encogerse */
+}
+
+/* Texto de la transcripción */
+.transcript-text {
+    font-size: 0.9rem;              /* Tamaño mediano */
+    color: var(--accent);           /* Color de acento */
+    font-style: italic;             /* Estilo itálico */
+    flex: 1;                        /* Ocupar espacio restante */
+}
+
+/* Barra de estado para mensajes informativos */
+.status {
+    font-family: 'Space Mono', monospace; /* Fuente monoespaciada */
+    font-size: 0.72rem;             /* Tamaño pequeño */
+    text-align: center;             /* Texto centrado */
+    color: var(--muted);            /* Color muted */
+    margin-bottom: 1.5rem;          /* Margen inferior */
+    min-height: 1.2em;              /* Altura mínima */
+    letter-spacing: 0.05em;         /* Espaciado sutil */
+    transition: color 0.3s;         /* Transición suave del color */
+}
+
+/* Estados de la barra de estado */
+.status.error { color: #f87171; }   /* Color rojo para errores */
+.status.success { color: #4ade80; } /* Color verde para éxito */
+.status.loading { color: var(--accent); } /* Color azul para carga */
+
+/* Tarjeta que muestra la información del clima */
+.weather-card {
+    background: var(--surface);      /* Fondo de superficie */
+    border: 1px solid var(--border); /* Borde sutil */
+    border-radius: 16px;             /* Bordes muy redondeados */
+    padding: 0;                      /* Sin padding interno */
+    overflow: hidden;                /* Ocultar desbordamiento */
+    opacity: 0;                      /* Inicialmente invisible */
+    transform: translateY(16px);     /* Desplazada hacia abajo */
+    transition: opacity 0.5s ease, transform 0.5s ease; /* Transiciones suaves */
+    display: none;                   /* Oculta por defecto */
+}
+
+/* Estado visible de la tarjeta del clima */
+.weather-card.visible {
+    opacity: 1;                      /* Completamente visible */
+    transform: translateY(0);        /* Posición normal */
+    display: block;                  /* Mostrar como bloque */
+}
+
+/* Encabezado de la tarjeta del clima */
+.card-header {
+    background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(129,140,248,0.08)); /* Gradiente sutil */
+    border-bottom: 1px solid var(--border); /* Borde inferior */
+    padding: 1.2rem 1.5rem;          /* Espaciado interno */
+    display: flex;                   /* Usar flexbox */
+    align-items: center;             /* Centrar verticalmente */
+    justify-content: space-between;  /* Espaciar elementos */
+}
+
+/* Información de ubicación */
+.location-info {
+    display: flex;                   /* Usar flexbox */
+    flex-direction: column;          /* Dirección vertical */
+    gap: 0.2rem;                     /* Espacio pequeño entre elementos */
+}
+
+/* Nombre de la ubicación */
+.location-name {
+    font-size: 1rem;                 /* Tamaño normal */
+    font-weight: 700;               /* Peso grueso */
+    color: var(--text);              /* Color de texto principal */
+}
+
+/* Coordenadas de la ubicación */
+.location-coords {
+    font-family: 'Space Mono', monospace; /* Fuente monoespaciada */
+    font-size: 0.65rem;             /* Tamaño pequeño */
+    color: var(--muted);            /* Color muted */
+}
+
+/* Emoji que representa el clima */
+.weather-emoji {
+    font-size: 2.8rem;              /* Tamaño grande */
+    line-height: 1;                 /* Altura de línea compacta */
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.2)); /* Sombra blanca sutil */
+}
+
+/* Cuerpo de la tarjeta del clima */
+.card-body {
+    padding: 1.5rem;                /* Espaciado interno */
+    display: grid;                   /* Usar CSS Grid */
+    grid-template-columns: 1fr 1fr; /* Dos columnas iguales */
+    gap: 1rem;                      /* Espacio entre elementos */
+}
+
+/* Bloque individual de estadística */
+.stat-block {
+    background: var(--surface2);     /* Fondo de superficie secundaria */
+    border-radius: 10px;             /* Bordes redondeados */
+    padding: 1rem;                   /* Espaciado interno */
+    border: 1px solid rgba(255,255,255,0.04); /* Borde muy sutil */
+    transition: transform 0.2s;      /* Transición suave */
+}
+
+/* Efecto hover del bloque de estadística */
+.stat-block:hover {
+    transform: translateY(-2px);     /* Elevar ligeramente */
+}
+
+/* Etiqueta de la estadística */
+.stat-label {
+    font-family: 'Space Mono', monospace; /* Fuente monoespaciada */
+    font-size: 0.62rem;             /* Tamaño muy pequeño */
+    color: var(--muted);            /* Color muted */
+    text-transform: uppercase;      /* Mayúsculas */
+    letter-spacing: 0.1em;          /* Espaciado amplio */
+    margin-bottom: 0.4rem;          /* Margen inferior */
+}
+
+/* Valor de la estadística */
+.stat-value {
+    font-size: 1.6rem;              /* Tamaño grande */
+    font-weight: 800;               /* Peso muy grueso */
+    line-height: 1;                 /* Altura de línea compacta */
+}
+
+/* Unidad de la estadística */
+.stat-unit {
+    font-size: 0.75rem;             /* Tamaño pequeño */
+    font-weight: 400;               /* Peso normal */
+    color: var(--muted);            /* Color muted */
+    margin-left: 2px;               /* Margen izquierdo */
+}
+
+/* Colores para diferentes rangos de temperatura */
+.temp-hot { color: var(--hot); }    /* Naranja para calor */
+.temp-mild { color: #facc15; }      /* Amarillo para templado */
+.temp-cold { color: var(--cold); }  /* Azul claro para frío */
+
+/* Color específico para velocidad del viento */
+.wind-value { color: var(--accent2); } /* Azul más oscuro */
+
+/* Color específico para código WMO */
+.code-value { color: var(--accent); } /* Azul principal */
+
+/* Color específico para hora */
+.time-value {
+    color: #a78bfa;                  /* Púrpura */
+    font-size: 0.9rem;              /* Tamaño mediano */
+}
+
+/* Tarjeta de error */
+.error-card {
+    background: rgba(248,113,113,0.07); /* Fondo rojo muy claro */
+    border: 1px solid rgba(248,113,113,0.2); /* Borde rojo sutil */
+    border-radius: 12px;             /* Bordes redondeados */
+    padding: 1rem 1.25rem;          /* Espaciado interno */
+    font-family: 'Space Mono', monospace; /* Fuente monoespaciada */
+    font-size: 0.75rem;             /* Tamaño pequeño */
+    color: #f87171;                 /* Color rojo */
+    display: none;                   /* Oculta por defecto */
+    line-height: 1.6;               /* Altura de línea cómoda */
+}
+
+/* Estado visible de la tarjeta de error */
+.error-card.visible {
+    display: block;                  /* Mostrar como bloque */
+}
+
+/* Spinner de carga animado */
+.spinner {
+    display: inline-block;           /* Mostrar inline */
+    width: 14px;                     /* Ancho pequeño */
+    height: 14px;                    /* Alto pequeño */
+    border: 2px solid rgba(56,189,248,0.2); /* Borde azul claro */
+    border-top-color: var(--accent); /* Borde superior azul brillante */
+    border-radius: 50%;              /* Forma circular */
+    animation: spin 0.8s linear infinite; /* Animación de giro */
+    vertical-align: middle;          /* Alineación vertical media */
+    margin-right: 6px;               /* Margen derecho */
+}
+
+/* Animación de giro del spinner */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);   /* Giro completo */
+    }
+}
+
+/* Barra de sugerencias */
+.hint {
+    margin-top: 1.5rem;              /* Margen superior */
+    text-align: center;             /* Texto centrado */
+    font-family: 'Space Mono', monospace; /* Fuente monoespaciada */
+    font-size: 0.65rem;             /* Tamaño pequeño */
+    color: var(--muted);            /* Color muted */
+    line-height: 1.8;               /* Altura de línea cómoda */
+    opacity: 0.7;                   /* Opacidad reducida */
+}
+
+/* Estilo de los spans dentro de la barra de sugerencias */
+.hint span {
+    background: rgba(56,189,248,0.1); /* Fondo azul muy claro */
+    border: 1px solid rgba(56,189,248,0.2); /* Borde azul sutil */
+    border-radius: 4px;             /* Bordes ligeramente redondeados */
+    padding: 1px 6px;               /* Espaciado interno pequeño */
+    color: var(--accent);           /* Color azul */
+}

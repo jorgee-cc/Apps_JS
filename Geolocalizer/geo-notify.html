@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Geolocalizer</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <h1>Geolocalizer</h1>
+  <div class="status-badge" id="status-badge">● SIN GPS</div>
+</header>
+
+<div style="position:relative; flex:1; display:flex; flex-direction:column;">
+  <div id="map"></div>
+  <div id="hint">
+    <p>📍 <strong>Toca el mapa</strong> para establecer<br>tu destino</p>
+  </div>
+</div>
+
+<div class="bottom-panel">
+  <div class="info-row">
+    <div class="info-card">
+      <label>Tu posición</label>
+      <div class="value" id="my-pos">—</div>
+    </div>
+    <div class="info-card">
+      <label>Distancia al destino</label>
+      <div class="value highlight" id="distance">—</div>
+    </div>
+  </div>
+
+  <div class="radius-row">
+    <label>Radio alerta</label>
+    <input type="range" id="radius-slider" min="50" max="2000" step="50" value="200">
+    <span class="radius-val" id="radius-label">200 m</span>
+  </div>
+
+  <div class="btn-row">
+    <button id="btn-start">▶ Iniciar GPS</button>
+    <button id="btn-clear">✕ Limpiar</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

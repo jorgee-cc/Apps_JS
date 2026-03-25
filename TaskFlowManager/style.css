@@ -1,0 +1,366 @@
+/* ─── Reinicio y Tokens (Variables) ─────────────────────────── */
+
+/* 1. Aplica un reseteo básico: asegura que el padding/border no sumen al ancho total y quita márgenes. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* 2. Definición de paleta de colores y variables globales del sistema. */
+  --fondoPrincipal:    #0e0e0e;       /* Negro profundo para el fondo */
+  --superficie:        #161616;       /* Gris muy oscuro para tarjetas */
+  --superficie2:       #1f1f1f;       /* Gris intermedio para inputs */
+  --borde:             #2a2a2a;       /* Gris sutil para bordes */
+  --borde2:            #363636;       /* Gris más claro para estados activos */
+  --texto:             #f0ede8;       /* Blanco roto para máxima legibilidad */
+  --textoAtenuado:     #7a7672;       /* Gris para textos secundarios */
+  --acento:            #e8c547;       /* Dorado/Amarillo para botones principales */
+  --acentoTenue:       #b89a2a;       /* Dorado oscuro para hover */
+  --prioridadBaja:     #4a9e6b;       /* Verde para tareas poco urgentes */
+  --prioridadMedia:    #e8c547;       /* Amarillo para tareas normales */
+  --prioridadAlta:     #e05c4a;       /* Rojo para tareas críticas */
+  --radioBorde:        6px;           /* Curvatura estándar de esquinas */
+  --fuenteTitulos:     'Syne', sans-serif;
+  --fuenteMono:        'DM Mono', monospace;
+  --transicionRapida:  180ms ease;    /* Velocidad estándar de animaciones */
+}
+
+/* 3. Ajusta el tamaño de fuente base para el cálculo de REMs. */
+html { font-size: 16px; }
+
+/* 4. Estilos globales del cuerpo: tipografía monoespaciada y altura completa. */
+body {
+  background: var(--fondoPrincipal);
+  color: var(--texto);
+  font-family: var(--fuenteMono);
+  min-height: 100vh;
+  line-height: 1.55;
+}
+
+/* ─── Barra de desplazamiento (Scrollbar) ──────────────────── */
+
+/* 5. Personalización estética del scroll para navegadores Webkit (Chrome/Safari). */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--fondoPrincipal); }
+::-webkit-scrollbar-thumb { background: var(--borde2); border-radius: 3px; }
+
+/* ─── Encabezado (Header) ──────────────────────────────────── */
+
+/* 6. El header se queda pegado arriba al hacer scroll. */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--fondoPrincipal);
+  border-bottom: 1px solid var(--borde);
+}
+
+/* 7. Alineación interna del encabezado con ancho máximo. */
+.header-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 8. Estilo del logo usando la fuente de acento 'Syne'. */
+.logo {
+  font-family: var(--fuenteTitulos);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 9. El punto decorativo junto al logo. */
+.logo-dot {
+  width: 10px; height: 10px;
+  background: var(--acento);
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulsoAnimacion 2.4s ease-in-out infinite;
+}
+
+/* 10. Animación de latido para el punto del logo. */
+@keyframes pulsoAnimacion {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.4); opacity: .6; }
+}
+
+/* 11. Estilo para el área de estadísticas de tareas. */
+.stats {
+  font-size: .75rem;
+  color: var(--textoAtenuado);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* 12. Separador visual entre números de estadísticas. */
+.sep { color: var(--borde2); }
+
+/* ─── Diseño Principal (Layout) ────────────────────────────── */
+
+/* 13. Cuerpo central de la aplicación. */
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ─── Panel (Tarjeta del formulario) ───────────────────────── */
+
+/* 14. Caja que contiene el formulario de creación. */
+.panel {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radioBorde);
+  padding: 28px;
+}
+
+/* 15. Títulos internos de los paneles en mayúsculas. */
+.panel-title {
+  font-family: var(--fuenteTitulos);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--textoAtenuado);
+  margin-bottom: 20px;
+}
+
+/* ─── Campos de Entrada (Fields) ───────────────────────────── */
+
+/* 16. Estructura vertical para etiquetas e inputs. */
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+/* 17. Variante para campos que van en una sola línea. */
+.field--row {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* 18. Estilo para las etiquetas de los inputs. */
+label {
+  font-size: .7rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--textoAtenuado);
+}
+
+/* 19. Asterisco de campo obligatorio en rojo. */
+.req { color: var(--prioridadAlta); }
+
+/* 20. Estilos comunes para inputs y textareas. */
+input[type="text"],
+textarea {
+  background: var(--superficie2);
+  border: 1px solid var(--borde);
+  border-radius: var(--radioBorde);
+  color: var(--texto);
+  font-family: var(--fuenteMono);
+  font-size: .9rem;
+  padding: 10px 14px;
+  transition: border-color var(--transicionRapida), box-shadow var(--transicionRapida);
+  resize: vertical;
+  width: 100%;
+}
+
+/* 21. Resaltado cuando el usuario hace clic en un input. */
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--acentoTenue);
+  box-shadow: 0 0 0 3px rgba(232,197,71,.08);
+}
+
+/* ─── Selector de Prioridad ────────────────────────────────── */
+
+/* 22. Contenedor de botones de prioridad. */
+.priority-selector { display: flex; gap: 6px; }
+
+/* 23. Botones individuales de prioridad. */
+.prio-btn {
+  background: var(--superficie2);
+  border: 1px solid var(--borde);
+  border-radius: var(--radioBorde);
+  color: var(--textoAtenuado);
+  cursor: pointer;
+  font-family: var(--fuenteMono);
+  font-size: .75rem;
+  letter-spacing: .06em;
+  padding: 7px 14px;
+  transition: all var(--transicionRapida);
+}
+
+/* 24. Cambio visual al pasar el ratón. */
+.prio-btn:hover { border-color: var(--borde2); color: var(--texto); }
+
+/* 25. Estados activos diferenciados por color según prioridad. */
+.prio-btn--active[data-value="low"]    { background: rgba(74,158,107,.15); border-color: var(--prioridadBaja); color: var(--prioridadBaja); }
+.prio-btn--active[data-value="medium"] { background: rgba(232,197,71,.12); border-color: var(--prioridadMedia); color: var(--prioridadMedia); }
+.prio-btn--active[data-value="high"]   { background: rgba(224,92,74,.15); border-color: var(--prioridadAlta); color: var(--prioridadAlta); }
+
+/* ─── Botones ──────────────────────────────────────────────── */
+
+/* 26. Botón principal "Añadir". */
+.btn-add {
+  align-items: center;
+  background: var(--acento);
+  border: none;
+  border-radius: var(--radioBorde);
+  color: #0e0e0e;
+  cursor: pointer;
+  display: flex;
+  font-family: var(--fuenteTitulos);
+  font-size: .85rem;
+  font-weight: 700;
+  gap: 6px;
+  letter-spacing: .04em;
+  padding: 10px 22px;
+  transition: background var(--transicionRapida), transform var(--transicionRapida);
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+/* 27. Efecto de pulsación en el botón. */
+.btn-add:active { transform: scale(.97); }
+
+/* 28. Botón secundario para cancelar o cerrar. */
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--borde);
+  border-radius: var(--radioBorde);
+  color: var(--textoAtenuado);
+  cursor: pointer;
+  font-family: var(--fuenteMono);
+  font-size: .85rem;
+  padding: 10px 18px;
+  transition: all var(--transicionRapida);
+}
+
+/* ─── Lista de Tareas y Tarjetas ────────────────────────────── */
+
+/* 29. Contenedor vertical de tareas. */
+.task-list { display: flex; flex-direction: column; gap: 10px; }
+
+/* 30. Estilo de la tarjeta individual de tarea. */
+.task-card {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-left: 3px solid var(--borde); /* Borde lateral para la prioridad */
+  border-radius: var(--radioBorde);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  animation: entradaDeslizada .22s ease both;
+}
+
+/* 31. Animación suave de aparición. */
+@keyframes entradaDeslizada {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 32. Colores del borde izquierdo según prioridad. */
+.task-card[data-priority="low"]    { border-left-color: var(--prioridadBaja); }
+.task-card[data-priority="medium"] { border-left-color: var(--prioridadMedia); }
+.task-card[data-priority="high"]   { border-left-color: var(--prioridadAlta); }
+
+/* 33. Estilo para tareas finalizadas: se vuelven transparentes y se tachan. */
+.task-card.completed { opacity: .5; }
+.task-card.completed .task-title { text-decoration: line-through; }
+
+/* ─── Checkbox Personalizado ───────────────────────────────── */
+
+/* 34. Oculta el checkbox original y crea uno nuevo desde cero. */
+.task-check {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border: 1.5px solid var(--borde2);
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+}
+
+/* 35. Estado del checkbox cuando está marcado. */
+.task-check:checked {
+  background: var(--acento);
+  border-color: var(--acento);
+}
+
+/* 36. La marca de verificación (Check) creada con bordes rotados. */
+.task-check:checked::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 5px;
+  width: 5px; height: 9px;
+  border: 2px solid #0e0e0e;
+  border-top: none; border-left: none;
+  transform: rotate(45deg);
+}
+
+/* ─── Modal (Ventana Emergente) ────────────────────────────── */
+
+/* 37. Fondo oscuro que bloquea la pantalla detrás del modal. */
+.modal-overlay {
+  background: rgba(0,0,0,.7);
+  backdrop-filter: blur(4px); /* Efecto de desenfoque */
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+
+/* 38. Clase para activar la visibilidad del modal. */
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+/* 39. Estructura de la ventana blanca (gris) del modal. */
+.modal {
+  background: var(--superficie);
+  border: 1px solid var(--borde2);
+  border-radius: 10px;
+  padding: 28px;
+  width: 100%;
+  max-width: 480px;
+}
+
+/* ─── Notificación (Toast) ─────────────────────────────────── */
+
+/* 40. Pequeño aviso flotante que aparece abajo al centro. */
+.toast {
+  background: var(--superficie2);
+  border: 1px solid var(--borde2);
+  bottom: 28px;
+  left: 50%;
+  position: fixed;
+  transform: translateX(-50%) translateY(8px);
+  opacity: 0;
+  transition: opacity .25s ease, transform .25s ease;
+}
+
+/* 41. Clase para mostrar la notificación. */
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ─── Adaptabilidad (Responsive) ───────────────────────────── */
+
+/* 42. Ajustes para pantallas pequeñas (móviles). */
+@media (max-width: 520px) {
+  main { padding: 20px 16px 60px; }
+  .field--row { flex-direction: column; align-items: stretch; } /* Los campos se apilan */
+  .btn-add { margin-left: 0; justify-content: center; } /* Botón ancho completo */
+  .task-actions { flex-direction: column; } /* Acciones de tarea una sobre otra */
+}
